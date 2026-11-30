@@ -108,32 +108,73 @@
 
 
 ;;; =====================================================================
-;;; 4.
+;;; 4. BOOLEAN LOGIC
 ;;; =====================================================================
 
+(section "4a boolean-xor")
+(test (boolean-xor t nil) t)
+(test (boolean-xor nil t) t)
+(test (boolean-xor t t) nil)
+(test (boolean-xor nil nil) nil)
+(test-wrong (boolean-xor t nil) nil)
+(test-wrong (boolean-xor t t) t)
 
+(section "4b boolean-implies")
+(test (boolean-implies t nil) nil)
+(test (boolean-implies t t) t)
+(test (boolean-implies nil nil) t)
+(test (boolean-implies nil t) t)
+(test-wrong (boolean-implies t nil) t)
+(test-wrong (boolean-implies nil nil) nil)
 
+(section "4c boolean-iff")
+(test (boolean-iff t t) t)
+(test (boolean-iff nil nil) t)
+(test (boolean-iff t nil) nil)
+(test (boolean-iff nil t) nil)
+(test-wrong (boolean-iff t nil) t)
+(test-wrong (boolean-iff t t) nil)
 
+(section "4d boolean-eval")
+(test (boolean-eval '(and t nil)) nil)
+(test (boolean-eval '(and t (or nil t))) t)
+(test (boolean-eval '(xor (and t t) (or nil nil))) t)
+(test (boolean-eval '(implies (and t nil) (or nil t))) t)
+(test (boolean-eval '(not (not (not t)))) nil)
+(test (boolean-eval '(iff (or nil t) (and t t))) t)
+(test (boolean-eval '(implies nil (and nil nil))) t)
+(test-wrong (boolean-eval '(and t nil)) t)
+(test-wrong (boolean-eval '(xor (and t t) (or nil nil))) nil)
+(test-error (boolean-eval 5))
+(test-unmodified boolean-eval (list 'and t (list 'or nil t)))
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+(section "4e boolean-simplify")
+(test (boolean-simplify '(and t (or nil t))) t)
+(test (boolean-simplify '(not (not (and t nil)))) nil)
+(test (boolean-simplify '(and (or a nil) t)) 'a)
+(test (boolean-simplify '(or (and a t) nil)) 'a)
+(test (boolean-simplify '(not (not a))) 'a)
+(test (boolean-simplify '(and a nil)) nil)
+(test (boolean-simplify '(and nil a)) nil)
+(test (boolean-simplify '(or a t)) t)
+(test (boolean-simplify '(or t a)) t)
+(test (boolean-simplify '(and a a)) 'a)
+(test (boolean-simplify '(or a a)) 'a)
+(test (boolean-simplify '(and a b)) '(and a b))
+(test (boolean-simplify '(not (not (not (not a))))) 'a)
+(test (boolean-simplify '(not (not (not a)))) '(not a))
+(test (boolean-simplify '(xor (and a t) (or nil b))) '(xor a b))
+(test (boolean-simplify '(implies (not (not a)) (or a nil))) '(implies a a))
+(test (boolean-simplify '(and (or nil t) (or nil t))) t)
+(test (boolean-simplify 'a) 'a)
+(test-wrong (boolean-simplify '(and t (or nil t))) '(and t (or nil t)))
+(test-wrong (boolean-simplify '(and (or a nil) t)) '(or a nil))
+(test-unmodified boolean-simplify (list 'not (list 'not (list 'and t nil))))
 
 ;;; =====================================================================
 ;;; 5. RECURSIVE LIST PROCESSING
 ;;; =====================================================================
+
 
 (section "5a list-reverse")
 (test (list-reverse '(1 2 3 4)) '(4 3 2 1))
@@ -195,25 +236,55 @@
 
 
 ;;; =====================================================================
-;;; 7. 
+;;; 7. STUDENT COURSE ANALYZER
 ;;; =====================================================================
 
+(defparameter *students*
+  '((101 (1 85) (2 90) (3 78))
+    (102 (1 92) (3 88))
+    (103 (2 75) (3 95))
+    (104 (1 80) (2 85))))
 
+(section "7a get-student-courses")
+(test (get-student-courses *students* 101) '(1 2 3))
+(test (get-student-courses *students* 102) '(1 3))
+(test (get-student-courses *students* 103) '(2 3))
+(test (get-student-courses *students* 104) '(1 2))
+(test (get-student-courses *students* 999) nil)
+(test-wrong (get-student-courses *students* 101) '(3 2 1))
+(test-wrong (get-student-courses *students* 102) '(1 2 3))
+(test-error (get-student-courses 5 101))
+(test-unmodified get-student-courses
+                 (list (list 101 (list 1 85) (list 2 90) (list 3 78))
+                       (list 102 (list 1 92) (list 3 88)))
+                 101)
 
+(section "7b student-average")
+(test (student-average *students* 101) 253/3)
+(test (student-average *students* 102) 90)
+(test (student-average *students* 103) 85)
+(test (student-average *students* 104) 165/2)
+(test-wrong (student-average *students* 101) 85)
+(test-wrong (student-average *students* 102) 92)
+(test-error (student-average *students* 999))
+(test-unmodified student-average
+                 (list (list 101 (list 1 85) (list 2 90) (list 3 78)))
+                 101)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+(section "7c common-courses")
+(test (common-courses *students* 101 104) '(1 2))
+(test (common-courses *students* 102 103) '(3))
+(test (common-courses *students* 102 104) '(1))
+(test (common-courses *students* 101 102) '(1 3))
+(test (common-courses *students* 103 104) '(2))
+(test (common-courses *students* 101 999) nil)
+(test-wrong (common-courses *students* 101 104) '(2 1))
+(test-wrong (common-courses *students* 102 103) '(2 3))
+(test-error (common-courses 5 101 102))
+(test-unmodified common-courses
+                 (list (list 101 (list 1 85) (list 2 90) (list 3 78))
+                       (list 104 (list 1 80) (list 2 85)))
+                 101 104)
 
 ;;; =====================================================================
 ;;; SUMMARY
